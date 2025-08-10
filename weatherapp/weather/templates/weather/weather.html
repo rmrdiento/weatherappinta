@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Weather Forecast</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .weather-container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .weather-card {
+            border-bottom: 1px solid #eee;
+            padding: 15px 0;
+            position: relative;
+        }
+        .weather-card:last-child {
+            border-bottom: none;
+        }
+        .delete-btn {
+            position: absolute;
+            right: 0;
+            top: 15px;
+            background: #ff4444;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 2px 8px;
+            cursor: pointer;
+        }
+        form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        button[type="submit"] {
+            background: #4285f4;
+            color: white;
+            border: none;
+            padding: 0 20px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .weather-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .weather-icon {
+            width: 40px;
+            height: 40px;
+        }
+        .error {
+            color: #ff4444;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="weather-container">
+        <h1>Weather Forecast</h1>
+
+        <form method="POST">
+            {% csrf_token %}
+            <input type="text" name="city" placeholder="Enter city name" required>
+            <button type="submit">Get Weather</button>
+        </form>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="error">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        {% for weather in weather_data %}
+        <div class="weather-card">
+            <div class="weather-header">
+                <img src="http://openweathermap.org/img/w/{{ weather.icon }}.png"
+                     alt="{{ weather.description }}" class="weather-icon">
+                <h2>{{ weather.city }}</h2>
+            </div>
+            <p><strong>{{ weather.temperature }}°C</strong>, {{ weather.description }}</p>
+            <p>Humidity: {{ weather.humidity }}% | Wind: {{ weather.wind }} m/s</p>
+
+            <form method="POST" style="display: inline;">
+                {% csrf_token %}
+                <input type="hidden" name="delete_city" value="{{ weather.city }}">
+                <button type="submit" class="delete-btn">Delete</button>
+            </form>
+        </div>
+        {% endfor %}
+    </div>
+</body>
+</html>
